@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760">
+  <defs><radialGradient id="g" cx="50%" cy="42%" r="45%"><stop offset="0" stop-color="#ffe7a8" stop-opacity="0.95"/><stop offset="1" stop-color="#f6c867" stop-opacity="0"/></radialGradient></defs>
+  <rect width="600" height="760" fill="#e8dac4"/>
+  <rect width="600" height="760" fill="url(#g)"/>
+  <circle cx="300.0" cy="319.2" r="132.0" fill="none" stroke="#23201c" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 8"/>
+  <text x="300.0" y="592.8000000000001" text-anchor="middle" font-family="Georgia, serif" font-size="42" fill="#23201c">Ảnh sản phẩm</text>
+  <text x="300.0" y="634.8000000000001" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" letter-spacing="4" fill="#23201c" fill-opacity="0.6">ẢNH MẪU – HÃY THAY THẾ</text>
+</svg>
