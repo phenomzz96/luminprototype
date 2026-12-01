@@ -6,7 +6,7 @@ type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
   primary: 'bg-charcoal text-cream hover:bg-ink shadow-sm',
-  glow: 'bg-glow text-charcoal hover:bg-amber shadow-[0_8px_30px_-8px_rgba(227,163,60,0.7)]',
+  glow: 'bg-glow text-charcoal hover:bg-amber shadow-[0_8px_30px_-8px_rgba(166,139,240,0.6)]',
   secondary: 'border border-stone-300 bg-white text-charcoal hover:border-stone-400 hover:bg-stone-50',
   ghost: 'text-ink hover:bg-stone-100',
   danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm',

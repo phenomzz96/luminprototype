@@ -41,7 +41,7 @@ export function Lightbox({ items, index, onClose, onIndex }: Props) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-[#15130f]/95 text-cream"
+      className="fixed inset-0 z-50 flex flex-col bg-[#1a1530]/95 text-cream"
       role="dialog"
       aria-modal="true"
       aria-label={`Xem ảnh: ${item.title}`}
