@@ -35,7 +35,7 @@ export function Team({ items, intro }: { items: TeamMember[]; intro?: string }) 
                   ) : (
                     <div
                       className="flex h-full w-full items-center justify-center font-display text-5xl text-ember/80"
-                      style={{ background: 'radial-gradient(circle at 50% 40%, #fbe3ac 0%, #efe2cd 70%)' }}
+                      style={{ background: 'radial-gradient(circle at 50% 38%, #fff1dc 0%, #ece4ff 45%, #ddd0fb 100%)' }}
                       aria-hidden
                     >
                       {initials(m.full_name)}

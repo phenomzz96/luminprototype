@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
-  <defs><radialGradient id="g" cx="50%" cy="42%" r="45%"><stop offset="0" stop-color="#ffe7a8" stop-opacity="0.95"/><stop offset="1" stop-color="#f6c867" stop-opacity="0"/></radialGradient></defs>
-  <rect width="800" height="600" fill="#efe2cd"/>
+  <defs><radialGradient id="g" cx="50%" cy="42%" r="45%"><stop offset="0" stop-color="#fff0d8" stop-opacity="0.95"/><stop offset="0.5" stop-color="#c9b6ff" stop-opacity="0.35"/><stop offset="1" stop-color="#c9b6ff" stop-opacity="0"/></radialGradient></defs>
+  <rect width="800" height="600" fill="#ece4ff"/>
   <rect width="800" height="600" fill="url(#g)"/>
-  <circle cx="400.0" cy="252.0" r="132.0" fill="none" stroke="#b9771f" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="6 8"/>
-  <text x="400.0" y="468.0" text-anchor="middle" font-family="Georgia, serif" font-size="42" fill="#b9771f">Nguyên mẫu</text>
-  <text x="400.0" y="510.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" letter-spacing="4" fill="#b9771f" fill-opacity="0.6">ẢNH MẪU – HÃY THAY THẾ</text>
+  <circle cx="400.0" cy="252.0" r="132.0" fill="none" stroke="#7254c4" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="6 8"/>
+  <path d="M400.0 179.39999999999998C404.356 247.644 404.356 247.644 472.6 252.0C404.356 256.356 404.356 256.356 400.0 324.6C395.644 256.356 395.644 256.356 327.4 252.0C395.644 247.644 395.644 247.644 400.0 179.39999999999998Z" fill="#ffcf7d"/>
+  <text x="400.0" y="468.0" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="42" fill="#7254c4">Nguyên mẫu</text>
+  <text x="400.0" y="510.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" letter-spacing="4" fill="#7254c4" fill-opacity="0.6">ẢNH MẪU – HÃY THAY THẾ</text>
 </svg>

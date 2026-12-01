@@ -10,7 +10,7 @@ export function Footer({ settings, visible }: { settings: KeyValueMap; visible: 
   ].filter(Boolean) as Array<{ label: string; value: string }>;
 
   return (
-    <footer className="bg-[#1b1916] text-stone-400">
+    <footer className="bg-[#1f1a38] text-stone-400">
       <div className="container-page grid gap-12 py-16 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <Brand name={settings.site_name || 'LUMIN'} light />

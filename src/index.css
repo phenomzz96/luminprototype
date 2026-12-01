@@ -4,15 +4,17 @@
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Playfair Display', ui-serif, Georgia, 'Times New Roman', serif;
 
-  --color-cream: #fbf7f0;
-  --color-sand: #f4ecdf;
-  --color-beige: #e8dac4;
-  --color-glow: #f6c867;
-  --color-amber: #e3a33c;
-  --color-ember: #b9771f;
-  --color-charcoal: #23201c;
-  --color-ink: #3a352f;
-  --color-muted: #7a7064;
+  /* Bảng màu "Lavender mộng mơ" – lấy từ poster thiết kế LUMIN.
+     Tên biến giữ theo vai trò (nền, viền, nhấn, chữ) để mọi component tự đổi màu theo. */
+  --color-cream: #faf8ff; /* nền trang – trắng ngà ánh tím */
+  --color-sand: #f1ecff; /* nền mục xen kẽ – lavender nhạt (#EDE6FF) */
+  --color-beige: #e3d9fb; /* viền, đường kẻ */
+  --color-glow: #ffdcae; /* ánh đèn vàng ấm (#FFDDB3) */
+  --color-amber: #a68bf0; /* tím pastel nhấn (#C9B6FF đậm hơn để đủ tương phản) */
+  --color-ember: #7254c4; /* tím đậm cho nhãn, khẩu hiệu */
+  --color-charcoal: #2a2348; /* tím than – tiêu đề, nút chính */
+  --color-ink: #3d3560; /* chữ nội dung */
+  --color-muted: #6c6490; /* chữ phụ */
 }
 
 @layer base {
@@ -47,11 +49,12 @@
   .glow-orb {
     background: radial-gradient(
       circle at center,
-      rgba(255, 226, 150, 0.95) 0%,
-      rgba(246, 200, 103, 0.55) 30%,
-      rgba(246, 200, 103, 0) 70%
+      rgba(255, 233, 196, 0.95) 0%,
+      rgba(255, 220, 174, 0.55) 28%,
+      rgba(201, 182, 255, 0.35) 52%,
+      rgba(201, 182, 255, 0) 72%
     );
-    filter: blur(8px);
+    filter: blur(10px);
   }
   .field-input {
     @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-charcoal shadow-sm transition placeholder:text-stone-400 focus:border-amber focus:ring-2 focus:ring-glow/40 focus:outline-none disabled:bg-stone-100;
@@ -67,6 +70,21 @@
   }
   .toast-in {
     animation: toast-in 0.25s ease-out both;
+  }
+  .twinkle {
+    animation: twinkle 4.5s ease-in-out infinite;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 

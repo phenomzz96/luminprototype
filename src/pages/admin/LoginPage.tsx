@@ -47,7 +47,7 @@ export default function LoginPage() {
         <div className="mb-8 flex justify-center">
           <Brand name="LUMIN" />
         </div>
-        <div className="rounded-2xl border border-beige bg-white p-7 shadow-[0_30px_60px_-40px_rgba(35,32,28,0.4)]">
+        <div className="rounded-2xl border border-beige bg-white p-7 shadow-[0_30px_60px_-40px_rgba(42,35,72,0.4)]">
           <div className="mb-6 flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sand text-ember">
               <Lock className="h-4 w-4" aria-hidden />

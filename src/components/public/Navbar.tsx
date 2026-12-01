@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { Sparkle } from './Sparkle';
 
 export const NAV_ITEMS = [
   { id: 'about', label: 'Giới thiệu' },
@@ -14,11 +15,11 @@ export const NAV_ITEMS = [
 export function Brand({ name, light = false }: { name: string; light?: boolean }) {
   return (
     <span className={`flex items-center gap-2 ${light ? 'text-cream' : 'text-charcoal'}`}>
-      <span className="relative flex h-3 w-3">
-        <span className="absolute inset-0 rounded-full bg-glow blur-[3px]" />
-        <span className="relative h-3 w-3 rounded-full bg-glow" />
+      <span className="relative flex h-4 w-4 items-center justify-center">
+        <span className="absolute inset-0 rounded-full bg-glow/70 blur-[5px]" />
+        <Sparkle className={`relative h-4 w-4 ${light ? 'text-glow' : 'text-amber'}`} />
       </span>
-      <span className="font-display text-xl font-semibold tracking-[0.18em]">{name}</span>
+      <span className="font-display text-xl font-semibold tracking-[0.16em]">{name}</span>
     </span>
   );
 }
@@ -65,7 +66,7 @@ export function Navbar({ siteName, visible }: { siteName: string; visible: Set<s
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-300 ${
-        solid ? 'bg-cream/90 shadow-[0_1px_0_rgba(35,32,28,0.08)] backdrop-blur-md' : 'bg-transparent'
+        solid ? 'bg-cream/90 shadow-[0_1px_0_rgba(42,35,72,0.08)] backdrop-blur-md' : 'bg-transparent'
       }`}
     >
       <nav className="container-page flex h-16 items-center justify-between" aria-label="Điều hướng chính">

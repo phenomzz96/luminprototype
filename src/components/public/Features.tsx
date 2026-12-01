@@ -17,7 +17,7 @@ export function Features({ items, intro }: { items: Feature[]; intro?: string })
               return (
                 <li
                   key={f.id}
-                  className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-beige/70 bg-cream transition-shadow duration-300 hover:shadow-[0_24px_50px_-30px_rgba(35,32,28,0.35)]"
+                  className="group flex flex-col overflow-hidden rounded-[1.5rem] border border-beige/70 bg-cream transition-shadow duration-300 hover:shadow-[0_24px_50px_-30px_rgba(42,35,72,0.35)]"
                 >
                   {f.image_url ? (
                     <div className="aspect-[4/3] overflow-hidden bg-beige/40">
