@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
-import { Film, ImagePlus, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { ExternalLink, FileText, Film, ImagePlus, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { UPLOAD_RULES, formatBytes, validateFile, type UploadKind } from '../../lib/storage';
 import { Button } from './Button';
 import { ProgressBar } from './ProgressBar';
@@ -55,6 +55,7 @@ export function MediaPicker({
   }, [file]);
 
   const previewUrl = objectUrl ?? (!removed ? currentUrl : null);
+  const isPdf = file ? file.type === 'application/pdf' : /\.pdf($|\?)/i.test(previewUrl ?? '');
   const uploading = typeof progress === 'number';
 
   const accept = (f: File | undefined) => {
@@ -71,7 +72,7 @@ export function MediaPicker({
   };
 
   const shownError = localError || error;
-  const noun = kind === 'image' ? 'ảnh' : 'video';
+  const noun = kind === 'image' ? 'ảnh' : kind === 'document' ? 'tệp' : 'video';
 
   return (
     <div className="space-y-2">
@@ -99,7 +100,27 @@ export function MediaPicker({
         }`}
       >
         {previewUrl ? (
-          kind === 'image' ? (
+          kind === 'document' && isPdf ? (
+            <div className="flex items-center gap-3 bg-stone-50 px-4 py-5">
+              <span className="flex h-12 w-10 shrink-0 items-center justify-center rounded-md bg-red-50 text-red-600">
+                <FileText className="h-6 w-6" aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-charcoal">
+                  {file ? file.name : decodeURIComponent((previewUrl.split('/').pop() ?? 'tep.pdf').replace(/^\d+-[a-z0-9]+-/, ''))}
+                </p>
+                <p className="text-xs text-muted">{file ? 'Tệp PDF mới – chưa lưu' : 'Tệp PDF đã lưu'}</p>
+              </div>
+              <a
+                href={previewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-ember hover:underline"
+              >
+                Mở <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+              </a>
+            </div>
+          ) : kind === 'image' || kind === 'document' ? (
             <div className={`relative ${aspect} max-h-72 w-full bg-stone-100`}>
               <img src={previewUrl} alt="Xem trước" className="h-full w-full object-contain" />
               {file && (
@@ -126,6 +147,8 @@ export function MediaPicker({
           >
             {kind === 'image' ? (
               <ImagePlus className="h-8 w-8 text-stone-400" aria-hidden />
+            ) : kind === 'document' ? (
+              <FileText className="h-8 w-8 text-stone-400" aria-hidden />
             ) : (
               <Film className="h-8 w-8 text-stone-400" aria-hidden />
             )}

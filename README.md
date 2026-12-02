@@ -16,9 +16,22 @@ Website giới thiệu **LUMIN**, nguyên mẫu đèn do nhóm sinh viên phát 
 | Thư viện | Poster, ảnh, nguyên mẫu, phác thảo, sơ đồ, mindmap; lọc theo loại; phóng to (lightbox, phím ← → Esc) | Poster & thư viện ảnh |
 | Hành trình | Dòng thời gian các giai đoạn phát triển | Hành trình phát triển |
 | Video | YouTube (link thường, youtu.be, Shorts) hoặc MP4 tải lên | Quản lý video |
-| Đội ngũ | Thẻ thành viên: ảnh, tên, vai trò, nhiệm vụ, giới thiệu, liên kết | Thành viên nhóm |
+| Đội ngũ | Thẻ thành viên, bấm vào để xem trang chi tiết | Thành viên nhóm |
 | Tổng kết | Kết quả, bài học, thử thách, hướng phát triển | Thông tin sản phẩm |
 | Chân trang | Mô tả, nhóm, học phần, trường, bản quyền | Cài đặt website |
+
+**Trang "Về nhóm"** `/nhom`: logo, tên nhóm, khẩu hiệu, giới thiệu, mục tiêu, thông tin học phần (lớp, giảng viên, trường); danh sách thành viên; hoạt động nhóm; văn bản nhóm (hợp đồng thành lập, quy tắc, kế hoạch giao tiếp: đọc trực tiếp hoặc mở tệp PDF); hình ảnh nhóm.
+
+**Trang chi tiết thành viên** `/thanh-vien/<id>`: ảnh, vai trò, MSSV, châm ngôn, giới thiệu, nhiệm vụ, đóng góp, kỹ năng & sở thích, liên hệ, và các ảnh trong thư viện được gắn với thành viên đó.
+
+| Yêu cầu học phần | Ở đâu trên website | Quản lý tại |
+|---|---|---|
+| Thông tin chung của nhóm | `/nhom` (phần đầu) + chân trang | Thông tin nhóm |
+| Trang chi tiết từng thành viên | `/thanh-vien/<id>` | Thành viên nhóm |
+| Hình ảnh nhóm và từng thành viên | `/nhom` (Hình ảnh nhóm) + trang thành viên | Poster & thư viện ảnh (loại *Ảnh nhóm*, *Hoạt động nhóm*, *Ảnh thành viên* + gắn thành viên) |
+| Hoạt động thực hành / làm nhóm | `/nhom` (Hoạt động nhóm) | Hoạt động nhóm |
+| Hợp đồng thành lập, quy tắc, kế hoạch giao tiếp | `/nhom` (Văn bản nhóm) | Văn bản nhóm |
+| Logo nhóm | `/nhom` + chân trang | Thông tin nhóm |
 
 **Trang quản trị** `/admin`: đăng nhập bằng Supabase Auth, chỉ tài khoản có trong bảng `admin_users` mới vào được. Mỗi mục hỗ trợ thêm / sửa / xóa (có xác nhận), xuất bản hoặc ẩn, sắp xếp bằng nút ↑ ↓, xem trước ảnh/video trước khi lưu, thanh tiến trình khi tải lên, thông báo thành công/lỗi bằng tiếng Việt.
 
@@ -41,6 +54,7 @@ src/
   pages/       HomePage, NotFoundPage, admin/*
 supabase/
   schema.sql     bảng, RLS, bucket Storage và chính sách bảo mật
+  migrations/    các bản cập nhật cơ sở dữ liệu, chạy theo thứ tự số (002_…, 003_…)
   seed.sql       (tùy chọn) nội dung mẫu
   make-admin.sql cấp quyền quản trị cho một email
 ```
@@ -90,9 +104,12 @@ Nếu **chưa** có `.env.local`, website vẫn chạy ở **chế độ xem tr�
    - trigger tự cập nhật `updated_at`
    - hàm `is_admin()` và toàn bộ chính sách RLS
    - bucket Storage `lumin-media` cùng chính sách của nó
-3. (Tùy chọn) chạy `supabase/seed.sql` để có sẵn nội dung mẫu.
+3. Chạy lần lượt các file trong `supabase/migrations/` theo thứ tự số (hiện có `002_group_info.sql`: thêm hoạt động nhóm, văn bản nhóm, thông tin chi tiết thành viên, ảnh nhóm và cho phép tải PDF).
+4. (Tùy chọn) chạy `supabase/seed.sql` để có sẵn nội dung mẫu.
 
-Cả hai file đều chạy lại được nhiều lần mà không làm mất dữ liệu.
+Tất cả các file đều chạy lại được nhiều lần mà không làm mất dữ liệu.
+
+> **Đã cài từ trước?** Khi có file mới trong `supabase/migrations/`, chỉ cần chạy file mới đó. Nếu chưa chạy, website vẫn hiển thị bình thường, nhưng các mục mới trong `/admin` sẽ báo cần cập nhật cơ sở dữ liệu.
 
 ## 7. Tạo tài khoản quản trị đầu tiên
 
@@ -115,8 +132,8 @@ Lặp lại cho từng thành viên cần quyền. Tài khoản đăng nhập đ
 | `site_content`, `website_settings` | Đọc | Ghi |
 | Tệp trong bucket `lumin-media` | Xem qua URL công khai | Tải lên / thay / xóa |
 
-- Bucket `lumin-media` công khai, giới hạn **50 MB/tệp** (giới hạn mặc định của gói Free), chỉ nhận JPG, PNG, WEBP, GIF, AVIF và MP4.
-- Website còn kiểm tra trước khi tải lên: **ảnh ≤ 10 MB**, **video MP4 ≤ 50 MB**, và báo lỗi rõ ràng nếu vượt.
+- Bucket `lumin-media` công khai, giới hạn **50 MB/tệp** (giới hạn mặc định của gói Free), chỉ nhận JPG, PNG, WEBP, GIF, AVIF, MP4 và PDF.
+- Website còn kiểm tra trước khi tải lên: **ảnh ≤ 10 MB**, **video MP4 ≤ 50 MB**, **tệp PDF ≤ 10 MB**, và báo lỗi rõ ràng nếu vượt. File Word cần lưu thành PDF trước khi tải lên.
 - Video và ảnh lưu trong Storage; cơ sở dữ liệu chỉ lưu URL và đường dẫn tệp (không lưu Base64).
 - Thay hoặc xóa ảnh/video sẽ tự xóa tệp cũ khỏi Storage.
 

@@ -31,7 +31,9 @@ export type FieldDef =
       folder: string;
       aspect?: string;
     })
-  | (Common & { type: 'youtube'; idKey: string });
+  | (Common & { type: 'youtube'; idKey: string })
+  /** Chọn một thành viên trong nhóm (lưu id, hoặc null nếu không chọn) */
+  | (Common & { type: 'member' });
 
 export const str = (v: unknown): string => (typeof v === 'string' ? v : v == null ? '' : String(v));
 

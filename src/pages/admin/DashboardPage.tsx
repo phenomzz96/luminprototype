@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, FileText, Images, ListOrdered, Presentation, RefreshCw, Sparkles, Users, Video } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarDays,
+  ClipboardList,
+  FileText,
+  Images,
+  ListOrdered,
+  Presentation,
+  RefreshCw,
+  Sparkles,
+  Users,
+  Video,
+} from 'lucide-react';
 import { PageHeader } from '../../components/admin/PageHeader';
 import { Button } from '../../components/ui/Button';
 import { PageSpinner } from '../../components/ui/Spinner';
@@ -16,6 +28,8 @@ interface Stats {
   stages: BaseRow[];
   videos: BaseRow[];
   team: BaseRow[];
+  activities: BaseRow[];
+  documents: BaseRow[];
   sampleTexts: number;
 }
 
@@ -29,17 +43,19 @@ export default function DashboardPage() {
     setError(null);
     setStats(null);
     try {
-      const [gallery, features, stages, videos, team, content] = await Promise.all([
+      const [gallery, features, stages, videos, team, content, activities, documents] = await Promise.all([
         fetchCollection<GalleryItem>('gallery_items'),
         fetchCollection('product_features'),
         fetchCollection('development_stages'),
         fetchCollection('videos'),
         fetchCollection('team_members'),
         fetchKeyValues('site_content'),
+        fetchCollection('team_activities').catch(() => []),
+        fetchCollection('team_documents').catch(() => []),
       ]);
       const merged = { ...DEFAULT_CONTENT, ...content };
       const sampleTexts = Object.values(merged).filter(isSampleText).length;
-      setStats({ gallery, features, stages, videos, team, sampleTexts });
+      setStats({ gallery, features, stages, videos, team, activities, documents, sampleTexts });
     } catch (err) {
       setError(friendlyError(err));
     }
@@ -67,7 +83,15 @@ export default function DashboardPage() {
 
   const posters = stats.gallery.filter((g) => g.category === 'poster');
   const images = stats.gallery.filter((g) => g.category !== 'poster');
-  const all: BaseRow[] = [...stats.gallery, ...stats.features, ...stats.stages, ...stats.videos, ...stats.team];
+  const all: BaseRow[] = [
+    ...stats.gallery,
+    ...stats.features,
+    ...stats.stages,
+    ...stats.videos,
+    ...stats.team,
+    ...stats.activities,
+    ...stats.documents,
+  ];
   const publishedAll = pub(all);
 
   const cards = [
@@ -77,6 +101,8 @@ export default function DashboardPage() {
     { label: 'Thành viên', list: stats.team, icon: Users, to: '/admin/team' },
     { label: 'Tính năng', list: stats.features, icon: Sparkles, to: '/admin/features' },
     { label: 'Giai đoạn phát triển', list: stats.stages, icon: ListOrdered, to: '/admin/process' },
+    { label: 'Hoạt động nhóm', list: stats.activities, icon: CalendarDays, to: '/admin/activities' },
+    { label: 'Văn bản nhóm', list: stats.documents, icon: ClipboardList, to: '/admin/documents' },
   ];
 
   return (

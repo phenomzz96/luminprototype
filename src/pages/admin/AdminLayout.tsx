@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import {
+  CalendarDays,
   ExternalLink,
+  ClipboardList,
   FileText,
+  Flag,
   Images,
   LayoutDashboard,
   ListOrdered,
@@ -22,15 +25,29 @@ import { PageSpinner } from '../../components/ui/Spinner';
 import { useAuth } from '../../context/AuthContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
 
-const NAV = [
-  { to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true },
-  { to: '/admin/product', label: 'Thông tin sản phẩm', icon: FileText },
-  { to: '/admin/features', label: 'Tính năng sản phẩm', icon: Sparkles },
-  { to: '/admin/gallery', label: 'Poster & thư viện ảnh', icon: Images },
-  { to: '/admin/process', label: 'Hành trình phát triển', icon: ListOrdered },
-  { to: '/admin/videos', label: 'Quản lý video', icon: Video },
-  { to: '/admin/team', label: 'Thành viên nhóm', icon: Users },
-  { to: '/admin/settings', label: 'Cài đặt website', icon: Settings },
+type NavItem = { to: string; label: string; icon: typeof FileText; end?: boolean };
+const NAV: Array<{ heading?: string; items: NavItem[] }> = [
+  { items: [{ to: '/admin', label: 'Tổng quan', icon: LayoutDashboard, end: true }] },
+  {
+    heading: 'Sản phẩm',
+    items: [
+      { to: '/admin/product', label: 'Thông tin sản phẩm', icon: FileText },
+      { to: '/admin/features', label: 'Tính năng sản phẩm', icon: Sparkles },
+      { to: '/admin/gallery', label: 'Poster & thư viện ảnh', icon: Images },
+      { to: '/admin/process', label: 'Hành trình phát triển', icon: ListOrdered },
+      { to: '/admin/videos', label: 'Quản lý video', icon: Video },
+    ],
+  },
+  {
+    heading: 'Nhóm',
+    items: [
+      { to: '/admin/group', label: 'Thông tin nhóm', icon: Flag },
+      { to: '/admin/team', label: 'Thành viên nhóm', icon: Users },
+      { to: '/admin/activities', label: 'Hoạt động nhóm', icon: CalendarDays },
+      { to: '/admin/documents', label: 'Văn bản nhóm', icon: ClipboardList },
+    ],
+  },
+  { items: [{ to: '/admin/settings', label: 'Cài đặt website', icon: Settings }] },
 ];
 
 export default function AdminLayout() {
@@ -88,20 +105,29 @@ export default function AdminLayout() {
         </button>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-label="Menu quản trị">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                isActive ? 'bg-white/10 font-medium text-white' : 'text-stone-400 hover:bg-white/5 hover:text-stone-100'
-              }`
-            }
-          >
-            <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
-            {label}
-          </NavLink>
+        {NAV.map((section, i) => (
+          <div key={i} className={i ? 'pt-3' : ''}>
+            {section.heading && (
+              <p className="px-3 pb-1 text-[10px] font-semibold tracking-[0.18em] text-stone-500 uppercase">
+                {section.heading}
+              </p>
+            )}
+            {section.items.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                    isActive ? 'bg-white/10 font-medium text-white' : 'text-stone-400 hover:bg-white/5 hover:text-stone-100'
+                  }`
+                }
+              >
+                <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
+                {label}
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
       <div className="border-t border-white/10 p-3">

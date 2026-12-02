@@ -1,11 +1,21 @@
 import { Link } from 'react-router-dom';
 import type { KeyValueMap } from '../../lib/types';
-import { Brand, NAV_ITEMS } from './Navbar';
+import { Brand, NAV_ITEMS, SectionLink } from './Navbar';
 
-export function Footer({ settings, visible }: { settings: KeyValueMap; visible: Set<string> }) {
+export function Footer({
+  settings,
+  visible,
+  onHome = true,
+}: {
+  settings: KeyValueMap;
+  visible: Set<string>;
+  onHome?: boolean;
+}) {
   const info = [
     settings.group_name && { label: 'Nhóm', value: settings.group_name },
     settings.course_name && { label: 'Học phần', value: settings.course_name },
+    settings.class_name && { label: 'Lớp', value: settings.class_name },
+    settings.lecturer_name && { label: 'Giảng viên', value: settings.lecturer_name },
     settings.university_name && { label: 'Đơn vị', value: settings.university_name },
   ].filter(Boolean) as Array<{ label: string; value: string }>;
 
@@ -29,17 +39,32 @@ export function Footer({ settings, visible }: { settings: KeyValueMap; visible: 
           <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
             {NAV_ITEMS.filter((i) => visible.has(i.id)).map((i) => (
               <li key={i.id}>
-                <a href={`#${i.id}`} className="hover:text-cream">
+                <SectionLink id={i.id} onHome={onHome} className="hover:text-cream">
                   {i.label}
-                </a>
+                </SectionLink>
               </li>
             ))}
+            <li>
+              <Link to="/nhom" className="hover:text-cream">
+                Về nhóm
+              </Link>
+            </li>
           </ul>
         </nav>
 
         {info.length > 0 && (
           <div>
-            <p className="text-xs font-semibold tracking-[0.2em] text-stone-500 uppercase">Dự án</p>
+            <div className="flex items-center gap-3">
+              {settings.group_logo_url && (
+                <img
+                  src={settings.group_logo_url}
+                  alt={`Logo ${settings.group_name || 'nhóm'}`}
+                  className="h-10 w-10 rounded-lg bg-white/90 object-contain p-1"
+                  loading="lazy"
+                />
+              )}
+              <p className="text-xs font-semibold tracking-[0.2em] text-stone-500 uppercase">Dự án</p>
+            </div>
             <dl className="mt-4 space-y-2.5 text-sm">
               {info.map((i) => (
                 <div key={i.label}>

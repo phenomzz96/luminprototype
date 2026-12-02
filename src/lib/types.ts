@@ -21,6 +21,9 @@ export type GalleryCategory =
   | 'sketch'
   | 'diagram'
   | 'mindmap'
+  | 'group'
+  | 'activity'
+  | 'member'
   | 'other';
 
 export interface GalleryItem extends BaseRow {
@@ -29,6 +32,8 @@ export interface GalleryItem extends BaseRow {
   category: GalleryCategory;
   image_url: string;
   image_path: string | null;
+  /** Ảnh gắn với một thành viên (hiện trên trang chi tiết thành viên) */
+  member_id?: string | null;
 }
 
 export interface DevelopmentStage extends BaseRow {
@@ -62,6 +67,31 @@ export interface TeamMember extends BaseRow {
   facebook_url: string | null;
   linkedin_url: string | null;
   github_url: string | null;
+  // Thêm ở bản cập nhật 002 (có thể chưa có nếu chưa chạy migration)
+  student_id?: string | null;
+  quote?: string | null;
+  skills?: string;
+  contributions?: string;
+}
+
+export interface TeamActivity extends BaseRow {
+  title: string;
+  date_label: string;
+  location: string;
+  description: string;
+  image_url: string | null;
+  image_path: string | null;
+}
+
+export type DocumentType = 'charter' | 'rules' | 'communication' | 'plan' | 'other';
+
+export interface TeamDocument extends BaseRow {
+  title: string;
+  doc_type: DocumentType;
+  summary: string;
+  content: string;
+  file_url: string | null;
+  file_path: string | null;
 }
 
 export type CollectionTable =
@@ -69,7 +99,9 @@ export type CollectionTable =
   | 'gallery_items'
   | 'development_stages'
   | 'videos'
-  | 'team_members';
+  | 'team_members'
+  | 'team_activities'
+  | 'team_documents';
 
 export type KeyValueTable = 'site_content' | 'website_settings';
 
@@ -83,4 +115,6 @@ export interface SiteData {
   stages: DevelopmentStage[];
   videos: Video[];
   team: TeamMember[];
+  activities: TeamActivity[];
+  documents: TeamDocument[];
 }
