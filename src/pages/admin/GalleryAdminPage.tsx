@@ -17,6 +17,12 @@ const FIELDS: FieldDef[] = [
   },
   { type: 'text', name: 'title', label: 'Tiêu đề', required: true, placeholder: 'VD: Poster chính thức' },
   { type: 'select', name: 'category', label: 'Phân loại', required: true, options: GALLERY_CATEGORIES },
+  {
+    type: 'member',
+    name: 'member_id',
+    label: 'Gắn với thành viên (tùy chọn)',
+    hint: 'Ảnh được gắn sẽ hiện trên trang chi tiết của thành viên đó.',
+  },
   { type: 'textarea', name: 'description', label: 'Mô tả', rows: 3 },
 ];
 

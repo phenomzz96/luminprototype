@@ -2,7 +2,22 @@ import { useCallback, useEffect, useState } from 'react';
 import { fetchCollection, fetchKeyValues } from '../lib/api';
 import { DEFAULT_CONTENT, DEFAULT_SETTINGS, SAMPLE_DATA } from '../lib/defaults';
 import { isSupabaseConfigured } from '../lib/supabase';
-import type { DevelopmentStage, Feature, GalleryItem, SiteData, TeamMember, Video } from '../lib/types';
+import type {
+  BaseRow,
+  CollectionTable,
+  DevelopmentStage,
+  Feature,
+  GalleryItem,
+  SiteData,
+  TeamActivity,
+  TeamDocument,
+  TeamMember,
+  Video,
+} from '../lib/types';
+
+/** Bảng thêm ở bản cập nhật sau: nếu chưa chạy migration thì coi như rỗng, website vẫn hoạt động. */
+const optional = <T extends BaseRow>(table: CollectionTable) =>
+  fetchCollection<T>(table, { publishedOnly: true }).catch(() => [] as T[]);
 
 interface State {
   data: SiteData | null;
@@ -24,7 +39,7 @@ export function useSiteData() {
     if (!isSupabaseConfigured) return;
     setState((s) => ({ ...s, loading: true, error: null }));
     try {
-      const [content, settings, features, gallery, stages, videos, team] = await Promise.all([
+      const [content, settings, features, gallery, stages, videos, team, activities, documents] = await Promise.all([
         fetchKeyValues('site_content'),
         fetchKeyValues('website_settings'),
         fetchCollection<Feature>('product_features', { publishedOnly: true }),
@@ -32,6 +47,8 @@ export function useSiteData() {
         fetchCollection<DevelopmentStage>('development_stages', { publishedOnly: true }),
         fetchCollection<Video>('videos', { publishedOnly: true }),
         fetchCollection<TeamMember>('team_members', { publishedOnly: true }),
+        optional<TeamActivity>('team_activities'),
+        optional<TeamDocument>('team_documents'),
       ]);
       setState({
         data: {
@@ -42,6 +59,8 @@ export function useSiteData() {
           stages,
           videos,
           team,
+          activities,
+          documents,
         },
         loading: false,
         error: null,

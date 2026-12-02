@@ -6,7 +6,23 @@ import { EmptyState } from '../ui/States';
 import { Lightbox } from './Lightbox';
 import { SectionHeading } from './SectionHeading';
 
-export function Gallery({ items, intro }: { items: GalleryItem[]; intro?: string }) {
+export function Gallery({
+  items,
+  intro,
+  id = 'gallery',
+  eyebrow = 'Thư viện',
+  title = 'Poster & hình ảnh dự án',
+  emptyTitle = 'Thư viện đang được cập nhật',
+  className = '',
+}: {
+  items: GalleryItem[];
+  intro?: string;
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  emptyTitle?: string;
+  className?: string;
+}) {
   const [filter, setFilter] = useState<string>('all');
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -17,16 +33,16 @@ export function Gallery({ items, intro }: { items: GalleryItem[]; intro?: string
   const visible = filter === 'all' ? items : items.filter((i) => i.category === filter);
 
   return (
-    <section id="gallery" className="py-24 sm:py-32">
+    <section id={id} className={`py-24 sm:py-32 ${className}`}>
       <div className="container-page">
-        <SectionHeading eyebrow="Thư viện" title="Poster & hình ảnh dự án" intro={intro} />
+        <SectionHeading eyebrow={eyebrow} title={title} intro={intro} />
 
         {items.length === 0 ? (
-          <EmptyState title="Thư viện đang được cập nhật" description="Hình ảnh và poster sẽ sớm xuất hiện tại đây." />
+          <EmptyState title={emptyTitle} description="Hình ảnh sẽ sớm xuất hiện tại đây." />
         ) : (
           <>
             {categories.length > 1 && (
-              <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Lọc theo loại">
+              <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label={`Lọc ${title} theo loại`}>
                 {[{ value: 'all', label: 'Tất cả' }, ...categories].map((c) => (
                   <button
                     key={c.value}

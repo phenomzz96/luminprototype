@@ -17,8 +17,12 @@ const FIELDS: FieldDef[] = [
   },
   { type: 'text', name: 'full_name', label: 'Họ và tên', required: true },
   { type: 'text', name: 'role', label: 'Vai trò trong nhóm', required: true, placeholder: 'VD: Trưởng nhóm, Thiết kế…' },
-  { type: 'textarea', name: 'responsibilities', label: 'Nhiệm vụ chính', rows: 3 },
-  { type: 'textarea', name: 'bio', label: 'Giới thiệu ngắn', rows: 3 },
+  { type: 'text', name: 'student_id', label: 'MSSV (tùy chọn)', nullable: true },
+  { type: 'text', name: 'quote', label: 'Châm ngôn / câu nói yêu thích (tùy chọn)', nullable: true },
+  { type: 'textarea', name: 'responsibilities', label: 'Nhiệm vụ chính', rows: 3, hint: 'Hiện trên thẻ thành viên ở trang chủ.' },
+  { type: 'textarea', name: 'bio', label: 'Giới thiệu bản thân', rows: 4 },
+  { type: 'textarea', name: 'contributions', label: 'Đóng góp cho dự án', rows: 4, hint: 'Hiện ở trang chi tiết thành viên.' },
+  { type: 'textarea', name: 'skills', label: 'Kỹ năng & sở thích', rows: 3 },
   { type: 'email', name: 'email', label: 'Email (tùy chọn)', nullable: true },
   { type: 'url', name: 'facebook_url', label: 'Facebook (tùy chọn)', nullable: true, placeholder: 'https://facebook.com/…' },
   { type: 'url', name: 'linkedin_url', label: 'LinkedIn (tùy chọn)', nullable: true, placeholder: 'https://linkedin.com/in/…' },
@@ -30,7 +34,7 @@ export default function TeamAdminPage() {
     <CollectionManager<TeamMember>
       table="team_members"
       title="Thành viên nhóm"
-      description="Thêm hồ sơ từng thành viên, tải ảnh đại diện, sắp xếp thứ tự và ẩn/hiện hồ sơ."
+      description="Hồ sơ từng thành viên: ảnh, vai trò, giới thiệu, đóng góp… Mỗi thành viên có trang chi tiết riêng. Ảnh khác của thành viên: thêm ở “Poster & thư viện ảnh” rồi gắn với thành viên."
       itemNoun="thành viên"
       fields={FIELDS}
       getTitle={(m) => m.full_name}

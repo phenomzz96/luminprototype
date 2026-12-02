@@ -16,6 +16,12 @@ export const UPLOAD_RULES = {
     accept: 'video/mp4',
     label: 'MP4 (khuyến nghị H.264) · tối đa 50 MB',
   },
+  document: {
+    maxBytes: 10 * MB,
+    mimeTypes: ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'],
+    accept: 'application/pdf,image/jpeg,image/png,image/webp',
+    label: 'PDF hoặc ảnh chụp (JPG, PNG, WEBP) · tối đa 10 MB',
+  },
 } as const;
 
 export type UploadKind = keyof typeof UPLOAD_RULES;
@@ -35,13 +41,18 @@ export function formatBytes(bytes: number): string {
 export function validateFile(file: File, kind: UploadKind): string | null {
   const rule = UPLOAD_RULES[kind];
   if (!(rule.mimeTypes as readonly string[]).includes(file.type)) {
-    return kind === 'video'
-      ? `Chỉ hỗ trợ video MP4. Tệp "${file.name}" có định dạng không phù hợp.`
-      : `Định dạng ảnh không được hỗ trợ. Hãy dùng ${rule.label.split(' · ')[0]}.`;
+    if (kind === 'video') return `Chỉ hỗ trợ video MP4. Tệp "${file.name}" có định dạng không phù hợp.`;
+    if (kind === 'document')
+      return `Chỉ hỗ trợ tệp PDF hoặc ảnh chụp. Nếu là file Word, hãy lưu thành PDF (File → Save As → PDF) rồi tải lên.`;
+    return `Định dạng ảnh không được hỗ trợ. Hãy dùng ${rule.label.split(' · ')[0]}.`;
   }
   if (file.size > rule.maxBytes) {
     return `Tệp "${file.name}" nặng ${formatBytes(file.size)}, vượt giới hạn ${formatBytes(rule.maxBytes)}.${
-      kind === 'video' ? ' Hãy nén video hoặc đăng lên YouTube rồi dán link.' : ' Hãy giảm kích thước ảnh trước khi tải lên.'
+      kind === 'video'
+        ? ' Hãy nén video hoặc đăng lên YouTube rồi dán link.'
+        : kind === 'document'
+          ? ' Hãy nén tệp PDF trước khi tải lên.'
+          : ' Hãy giảm kích thước ảnh trước khi tải lên.'
     }`;
   }
   return null;

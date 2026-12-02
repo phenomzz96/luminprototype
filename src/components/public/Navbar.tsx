@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { Menu, Users, X } from 'lucide-react';
 import { Sparkle } from './Sparkle';
 
 export const NAV_ITEMS = [
@@ -11,6 +12,36 @@ export const NAV_ITEMS = [
   { id: 'team', label: 'Đội ngũ' },
   { id: 'summary', label: 'Tổng kết' },
 ];
+
+/** Mục hiển thị trên thanh menu (Đội ngũ được thay bằng trang "Về nhóm" riêng). */
+const MENU_IDS = ['about', 'features', 'gallery', 'process', 'videos', 'summary'];
+
+/** Liên kết tới một mục của trang chủ: cuộn tại chỗ nếu đang ở trang chủ, ngược lại chuyển trang. */
+export function SectionLink({
+  id,
+  onHome,
+  className,
+  onClick,
+  children,
+  ...rest
+}: {
+  id: string;
+  onHome: boolean;
+  className?: string;
+  onClick?: () => void;
+  children: ReactNode;
+  'aria-current'?: 'true' | undefined;
+}) {
+  return onHome ? (
+    <a href={`#${id}`} className={className} onClick={onClick} {...rest}>
+      {children}
+    </a>
+  ) : (
+    <Link to={`/#${id}`} className={className} onClick={onClick} {...rest}>
+      {children}
+    </Link>
+  );
+}
 
 export function Brand({ name, light = false }: { name: string; light?: boolean }) {
   return (
@@ -24,11 +55,20 @@ export function Brand({ name, light = false }: { name: string; light?: boolean }
   );
 }
 
-export function Navbar({ siteName, visible }: { siteName: string; visible: Set<string> }) {
+export function Navbar({
+  siteName,
+  visible,
+  page = 'home',
+}: {
+  siteName: string;
+  visible: Set<string>;
+  page?: 'home' | 'group' | 'other';
+}) {
+  const onHome = page === 'home';
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>('');
-  const items = NAV_ITEMS.filter((i) => visible.has(i.id));
+  const items = NAV_ITEMS.filter((i) => MENU_IDS.includes(i.id) && visible.has(i.id));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -70,24 +110,45 @@ export function Navbar({ siteName, visible }: { siteName: string; visible: Set<s
       }`}
     >
       <nav className="container-page flex h-16 items-center justify-between" aria-label="Điều hướng chính">
-        <a href="#top" className="rounded-md" aria-label={`${siteName} – về đầu trang`}>
-          <Brand name={siteName} />
-        </a>
+        {onHome ? (
+          <a href="#top" className="rounded-md" aria-label={`${siteName} – về đầu trang`}>
+            <Brand name={siteName} />
+          </a>
+        ) : (
+          <Link to="/" className="rounded-md" aria-label={`${siteName} – về trang chủ`}>
+            <Brand name={siteName} />
+          </Link>
+        )}
 
         <ul className="hidden items-center gap-1 lg:flex">
           {items.map((item) => (
             <li key={item.id}>
-              <a
-                href={`#${item.id}`}
-                aria-current={active === item.id ? 'true' : undefined}
+              <SectionLink
+                id={item.id}
+                onHome={onHome}
+                aria-current={onHome && active === item.id ? 'true' : undefined}
                 className={`rounded-full px-3.5 py-2 text-sm transition-colors ${
-                  active === item.id ? 'bg-charcoal/[0.06] text-charcoal' : 'text-muted hover:text-charcoal'
+                  onHome && active === item.id ? 'bg-charcoal/[0.06] text-charcoal' : 'text-muted hover:text-charcoal'
                 }`}
               >
                 {item.label}
-              </a>
+              </SectionLink>
             </li>
           ))}
+          <li className="ml-2">
+            <Link
+              to="/nhom"
+              aria-current={page === 'group' ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                page === 'group'
+                  ? 'bg-charcoal text-cream'
+                  : 'border border-beige bg-white/70 text-charcoal hover:border-amber'
+              }`}
+            >
+              <Users className="h-4 w-4" aria-hidden />
+              Về nhóm
+            </Link>
+          </li>
         </ul>
 
         <button
@@ -107,15 +168,25 @@ export function Navbar({ siteName, visible }: { siteName: string; visible: Set<s
           <ul className="container-page flex flex-col py-3">
             {items.map((item) => (
               <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
+                <SectionLink
+                  id={item.id}
+                  onHome={onHome}
                   onClick={() => setOpen(false)}
                   className="block rounded-lg px-2 py-3 text-base text-ink hover:bg-sand"
                 >
                   {item.label}
-                </a>
+                </SectionLink>
               </li>
             ))}
+            <li className="mt-1 border-t border-beige pt-2">
+              <Link
+                to="/nhom"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded-lg px-2 py-3 text-base font-medium text-charcoal hover:bg-sand"
+              >
+                <Users className="h-4 w-4" aria-hidden /> Về nhóm
+              </Link>
+            </li>
           </ul>
         </div>
       )}

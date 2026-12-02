@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Save } from 'lucide-react';
-import { createItem, updateItem } from '../../lib/api';
+import { createItem, fetchCollection, updateItem } from '../../lib/api';
 import { friendlyError } from '../../lib/errors';
 import { FEATURE_ICONS } from '../../lib/icons';
 import { removeFiles, uploadFile } from '../../lib/storage';
 import { parseYouTubeId } from '../../lib/youtube';
-import type { BaseRow, CollectionTable } from '../../lib/types';
+import type { BaseRow, CollectionTable, TeamMember } from '../../lib/types';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../ui/Button';
 import { SelectField, TextField, Toggle } from '../ui/Field';
@@ -49,6 +49,15 @@ export function ItemForm<T extends BaseRow>({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [members, setMembers] = useState<TeamMember[] | null>(null);
+  const needsMembers = fields.some((f) => f.type === 'member');
+
+  useEffect(() => {
+    if (!needsMembers) return;
+    fetchCollection<TeamMember>('team_members')
+      .then(setMembers)
+      .catch(() => setMembers([]));
+  }, [needsMembers]);
 
   const set = (name: string, value: unknown) => {
     setValues((v) => ({ ...v, [name]: value }));
@@ -66,7 +75,7 @@ export function ItemForm<T extends BaseRow>({
       if (!isShown(f, values)) continue;
       if (f.type === 'media') {
         const has = Boolean(files[f.name]) || (Boolean(values[f.urlKey]) && !removed[f.name]);
-        if (f.required && !has) errs[f.name] = `Vui lòng chọn ${f.kind === 'image' ? 'ảnh' : 'video'}.`;
+        if (f.required && !has) errs[f.name] = `Vui lòng chọn ${f.kind === 'image' ? 'ảnh' : f.kind === 'document' ? 'tệp' : 'video'}.`;
         continue;
       }
       const v = str(values[f.name]).trim();
@@ -127,7 +136,7 @@ export function ItemForm<T extends BaseRow>({
           const url = shown ? str(values[f.name]).trim() : '';
           payload[f.name] = url || null;
           payload[f.idKey] = url ? parseYouTubeId(url) : null;
-        } else if (f.type === 'icon' || f.type === 'select') {
+        } else if (f.type === 'icon' || f.type === 'select' || f.type === 'member') {
           payload[f.name] = shown ? str(values[f.name]) || null : null;
         } else {
           const v = shown ? str(values[f.name]).trim() : '';
@@ -268,6 +277,19 @@ export function ItemForm<T extends BaseRow>({
             onRemove={() => setRemoved((s) => ({ ...s, [f.name]: true }))}
             progress={progress[f.name] ?? null}
             error={error}
+          />
+        );
+      case 'member':
+        return (
+          <SelectField
+            label={f.label}
+            hint={f.hint ?? (members === null ? 'Đang tải danh sách thành viên…' : undefined)}
+            options={[
+              { value: '', label: '— Không gắn với thành viên nào —' },
+              ...(members ?? []).map((m) => ({ value: m.id, label: m.full_name + (m.published ? '' : ' (đang ẩn)') })),
+            ]}
+            value={str(values[f.name])}
+            onChange={(v) => set(f.name, v)}
           />
         );
       case 'youtube': {

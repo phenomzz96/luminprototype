@@ -1,5 +1,8 @@
 import type {
   DevelopmentStage,
+  DocumentType,
+  TeamActivity,
+  TeamDocument,
   Feature,
   GalleryCategory,
   GalleryItem,
@@ -22,8 +25,25 @@ export const GALLERY_CATEGORIES: Array<{ value: GalleryCategory; label: string }
   { value: 'sketch', label: 'Phác thảo' },
   { value: 'diagram', label: 'Sơ đồ' },
   { value: 'mindmap', label: 'Mindmap' },
+  { value: 'group', label: 'Ảnh nhóm' },
+  { value: 'activity', label: 'Hoạt động nhóm' },
+  { value: 'member', label: 'Ảnh thành viên' },
   { value: 'other', label: 'Khác' },
 ];
+
+/** Các loại ảnh thuộc về nhóm (hiện ở trang "Về nhóm"). */
+export const GROUP_PHOTO_CATEGORIES: GalleryCategory[] = ['group', 'activity', 'member'];
+
+export const DOCUMENT_TYPES: Array<{ value: DocumentType; label: string }> = [
+  { value: 'charter', label: 'Hợp đồng thành lập nhóm' },
+  { value: 'rules', label: 'Quy tắc nhóm' },
+  { value: 'communication', label: 'Kế hoạch giao tiếp' },
+  { value: 'plan', label: 'Kế hoạch làm việc' },
+  { value: 'other', label: 'Văn bản khác' },
+];
+
+export const documentTypeLabel = (t: string) =>
+  DOCUMENT_TYPES.find((x) => x.value === t)?.label ?? 'Văn bản khác';
 
 export const categoryLabel = (c: string) =>
   GALLERY_CATEGORIES.find((x) => x.value === c)?.label ?? 'Khác';
@@ -168,11 +188,62 @@ export const SETTINGS_GROUPS: KeyFieldGroup[] = [
         multiline: true,
         defaultValue: 'LUMIN là nguyên mẫu đèn được phát triển bởi một nhóm sinh viên trong khuôn khổ học phần Kỹ năng mềm.',
       },
-      { key: 'group_name', label: 'Tên nhóm', defaultValue: '[Tên nhóm – cập nhật trong Cài đặt]' },
-      { key: 'course_name', label: 'Học phần', defaultValue: 'Kỹ năng mềm' },
-      { key: 'university_name', label: 'Trường / Khoa', defaultValue: '[Tên trường – cập nhật trong Cài đặt]' },
       { key: 'contact_email', label: 'Email liên hệ (tùy chọn)', defaultValue: '' },
       { key: 'copyright_text', label: 'Dòng bản quyền', defaultValue: `© ${new Date().getFullYear()} Nhóm LUMIN. Dự án học tập phi thương mại.` },
+    ],
+  },
+];
+
+/** Thông tin chung của nhóm – lưu chung bảng website_settings, sửa ở mục "Thông tin nhóm". */
+export const GROUP_INFO_GROUPS: KeyFieldGroup[] = [
+  {
+    id: 'identity',
+    title: 'Nhận diện nhóm',
+    fields: [
+      { key: 'group_name', label: 'Tên nhóm', defaultValue: '[Tên nhóm – cập nhật trong Thông tin nhóm]' },
+      { key: 'group_slogan', label: 'Khẩu hiệu nhóm', defaultValue: '' },
+      {
+        key: 'group_logo',
+        label: 'Logo nhóm',
+        image: true,
+        hint: 'Nên dùng ảnh vuông, nền trong suốt (PNG) hoặc nền trắng.',
+        defaultValue: '',
+      },
+    ],
+  },
+  {
+    id: 'about-group',
+    title: 'Giới thiệu nhóm',
+    fields: [
+      {
+        key: 'group_intro',
+        label: 'Giới thiệu chung về nhóm',
+        multiline: true,
+        defaultValue: `${SAMPLE_PREFIX} Nhóm gồm những ai, hình thành như thế nào và cùng nhau thực hiện dự án LUMIN ra sao.`,
+      },
+      {
+        key: 'group_goals',
+        label: 'Mục tiêu của nhóm',
+        multiline: true,
+        defaultValue: `${SAMPLE_PREFIX} Nhóm đặt ra những mục tiêu gì cho học phần này?`,
+      },
+      {
+        key: 'group_values',
+        label: 'Giá trị / tinh thần làm việc',
+        multiline: true,
+        hint: 'Có thể bỏ trống nếu không cần.',
+        defaultValue: '',
+      },
+    ],
+  },
+  {
+    id: 'course',
+    title: 'Học phần',
+    fields: [
+      { key: 'course_name', label: 'Học phần', defaultValue: 'Kỹ năng mềm' },
+      { key: 'class_name', label: 'Lớp', defaultValue: '' },
+      { key: 'lecturer_name', label: 'Giảng viên hướng dẫn', defaultValue: '' },
+      { key: 'university_name', label: 'Trường / Khoa', defaultValue: '[Tên trường – cập nhật trong Thông tin nhóm]' },
     ],
   },
 ];
@@ -190,7 +261,8 @@ function defaultsOf(groups: KeyFieldGroup[]): KeyValueMap {
 }
 
 export const DEFAULT_CONTENT = defaultsOf(CONTENT_GROUPS);
-export const DEFAULT_SETTINGS = defaultsOf(SETTINGS_GROUPS);
+export const DEFAULT_GROUP_INFO = defaultsOf(GROUP_INFO_GROUPS);
+export const DEFAULT_SETTINGS = { ...defaultsOf(SETTINGS_GROUPS), ...DEFAULT_GROUP_INFO };
 
 // ---------------------------------------------------------------------
 // Dữ liệu mẫu cho chế độ xem trước (khi chưa cấu hình Supabase)
@@ -209,6 +281,8 @@ const sampleGallery: GalleryItem[] = [
   { ...row(2), title: 'Phác thảo mẫu', description: `${SAMPLE_PREFIX} Ảnh giữ chỗ.`, category: 'sketch', image_url: '/samples/sketch.svg', image_path: null },
   { ...row(3), title: 'Mindmap mẫu', description: `${SAMPLE_PREFIX} Ảnh giữ chỗ.`, category: 'mindmap', image_url: '/samples/mindmap.svg', image_path: null },
   { ...row(4), title: 'Ảnh sản phẩm mẫu', description: `${SAMPLE_PREFIX} Ảnh giữ chỗ.`, category: 'photo', image_url: '/samples/photo.svg', image_path: null },
+  { ...row(5), title: 'Ảnh nhóm mẫu', description: `${SAMPLE_PREFIX} Ảnh giữ chỗ – hãy tải ảnh cả nhóm lên.`, category: 'group', image_url: '/samples/prototype.svg', image_path: null },
+  { ...row(6), title: 'Ảnh thành viên mẫu', description: `${SAMPLE_PREFIX} Ảnh giữ chỗ gắn với thành viên mẫu 1.`, category: 'member', image_url: '/samples/photo.svg', image_path: null, member_id: 'sample-0' },
 ];
 
 const stageTitles = [
@@ -242,7 +316,22 @@ const sampleTeam: TeamMember[] = [1, 2, 3, 4].map((n, i) => ({
   facebook_url: null,
   linkedin_url: null,
   github_url: null,
+  student_id: null,
+  quote: null,
+  skills: `${SAMPLE_PREFIX} Kỹ năng, sở thích.`,
+  contributions: `${SAMPLE_PREFIX} Những đóng góp cụ thể cho dự án LUMIN.`,
 }));
+
+const sampleActivities: TeamActivity[] = [
+  { ...row(0), title: 'Buổi họp khởi động nhóm', date_label: '[Ngày]', location: '[Địa điểm]', description: `${SAMPLE_PREFIX} Mô tả hoạt động nhóm đã thực hiện.`, image_url: null, image_path: null },
+  { ...row(1), title: 'Thực hành làm nguyên mẫu', date_label: '[Ngày]', location: '[Địa điểm]', description: `${SAMPLE_PREFIX} Mô tả hoạt động thực hành.`, image_url: null, image_path: null },
+];
+
+const sampleDocuments: TeamDocument[] = [
+  { ...row(0), title: 'Hợp đồng thành lập nhóm', doc_type: 'charter', summary: `${SAMPLE_PREFIX} Mục tiêu, cam kết và chữ ký các thành viên.`, content: `${SAMPLE_PREFIX} Nội dung hợp đồng thành lập nhóm.`, file_url: null, file_path: null },
+  { ...row(1), title: 'Quy tắc làm việc nhóm', doc_type: 'rules', summary: `${SAMPLE_PREFIX} Các quy tắc chính của nhóm.`, content: `${SAMPLE_PREFIX} Giờ giấc, deadline, cách ra quyết định…`, file_url: null, file_path: null },
+  { ...row(2), title: 'Kế hoạch giao tiếp nhóm', doc_type: 'communication', summary: `${SAMPLE_PREFIX} Kênh liên lạc và lịch họp.`, content: `${SAMPLE_PREFIX} Zalo, Google Meet, họp mỗi tuần…`, file_url: null, file_path: null },
+];
 
 export const SAMPLE_DATA: SiteData = {
   content: DEFAULT_CONTENT,
@@ -252,6 +341,8 @@ export const SAMPLE_DATA: SiteData = {
   stages: sampleStages,
   videos: sampleVideos,
   team: sampleTeam,
+  activities: sampleActivities,
+  documents: sampleDocuments,
 };
 
 export function isSampleText(text: string | null | undefined): boolean {
